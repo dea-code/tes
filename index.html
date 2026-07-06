@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Tes Operator Produksi</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f3f0ff;
+        color: #292536;
+      }
+
+      header {
+        padding: 35px 20px;
+        text-align: center;
+        color: white;
+        background: linear-gradient(135deg, #6842b8, #9871e4);
+      }
+
+      header h1 {
+        margin: 0 0 10px;
+        font-size: 32px;
+      }
+
+      header p {
+        margin: 0;
+        opacity: 0.9;
+      }
+
+      .progress-container {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        padding: 12px 20px;
+        background: white;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      }
+
+      .progress-info {
+        display: flex;
+        justify-content: space-between;
+        max-width: 850px;
+        margin: 0 auto 7px;
+        font-size: 14px;
+        font-weight: bold;
+      }
+
+      .progress-track {
+        max-width: 850px;
+        height: 10px;
+        margin: auto;
+        overflow: hidden;
+        background: #e8e0f8;
+        border-radius: 20px;
+      }
+
+      #progressBar {
+        width: 0;
+        height: 100%;
+        background: linear-gradient(90deg, #6842b8, #ae8df2);
+        border-radius: 20px;
+        transition: width 0.3s;
+      }
+
+      .container {
+        width: calc(100% - 30px);
+        max-width: 850px;
+        margin: 30px auto;
+      }
+
+      .category-title {
+        margin: 35px 0 15px;
+        padding: 15px 18px;
+        color: white;
+        background: #6842b8;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(104, 66, 184, 0.2);
+      }
+
+      .question-card {
+        margin-bottom: 18px;
+        padding: 20px;
+        background: white;
+        border: 2px solid transparent;
+        border-radius: 15px;
+        box-shadow: 0 4px 14px rgba(60, 45, 90, 0.08);
+        transition: 0.2s;
+      }
+
+      .question-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 7px 18px rgba(60, 45, 90, 0.12);
+      }
+
+      .question-card.correct-card {
+        border-color: #3caf68;
+        background: #f4fff7;
+      }
+
+      .question-card.wrong-card {
+        border-color: #df5656;
+        background: #fff7f7;
+      }
+
+      .question-card.unanswered-card {
+        border-color: #e3a82b;
+        background: #fffaf0;
+      }
+
+      .question-text {
+        margin-top: 0;
+        line-height: 1.5;
+        white-space: pre-line;
+      }
+
+      .option {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 9px 0;
+        padding: 12px;
+        background: #faf8ff;
+        border: 2px solid #ede7fa;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .option:hover {
+        background: #eee7ff;
+        border-color: #cbb8ef;
+      }
+
+      .option input {
+        margin-top: 3px;
+        accent-color: #6842b8;
+        transform: scale(1.15);
+      }
+
+      .option.selected {
+        background: #eee7ff;
+        border-color: #8b64d2;
+      }
+
+      .option.correct-option {
+        background: #dff8e7;
+        border-color: #3caf68;
+      }
+
+      .option.wrong-option {
+        background: #ffe2e2;
+        border-color: #df5656;
+      }
+
+      .feedback {
+        display: none;
+        margin-top: 13px;
+        padding: 12px;
+        line-height: 1.5;
+        border-radius: 9px;
+      }
+
+      .feedback.correct {
+        display: block;
+        color: #176d37;
+        background: #dff8e7;
+      }
+
+      .feedback.wrong {
+        display: block;
+        color: #a52d2d;
+        background: #ffe2e2;
+      }
+
+      .feedback.unanswered {
+        display: block;
+        color: #8a5d00;
+        background: #fff0c8;
+      }
+
+      .action-area {
+        display: flex;
+        gap: 12px;
+        margin: 30px 0;
+      }
+
+      button {
+        width: 100%;
+        padding: 15px;
+        border: none;
+        border-radius: 11px;
+        font-size: 17px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      #submitButton {
+        color: white;
+        background: #6842b8;
+      }
+
+      #submitButton:hover {
+        background: #54349a;
+      }
+
+      #resetButton {
+        display: none;
+        color: #6842b8;
+        background: #eae1fa;
+      }
+
+      #resetButton:hover {
+        background: #dacaf5;
+      }
+
+      #result {
+        display: none;
+        margin: 30px 0;
+        padding: 28px;
+        text-align: center;
+        background: white;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(60, 45, 90, 0.12);
+      }
+
+      #result h2 {
+        margin-top: 0;
+        color: #6842b8;
+      }
+
+      .score-circle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 145px;
+        height: 145px;
+        margin: 20px auto;
+        color: white;
+        background: linear-gradient(135deg, #6842b8, #a784eb);
+        border-radius: 50%;
+        font-size: 35px;
+        font-weight: bold;
+        box-shadow: 0 8px 20px rgba(104, 66, 184, 0.3);
+      }
+
+      .result-details {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .result-box {
+        min-width: 140px;
+        padding: 15px;
+        background: #f6f2ff;
+        border-radius: 10px;
+      }
+
+      .result-box strong {
+        display: block;
+        margin-bottom: 5px;
+        color: #6842b8;
+        font-size: 24px;
+      }
+
+      .warning {
+        display: none;
+        margin-bottom: 15px;
+        padding: 14px;
+        color: #805500;
+        text-align: center;
+        background: #fff0c8;
+        border-radius: 10px;
+      }
+
+      footer {
+        padding: 25px;
+        text-align: center;
+        color: #777;
+      }
+
+      @media (max-width: 600px) {
+        header h1 {
+          font-size: 25px;
+        }
+
+        .question-card {
+          padding: 16px;
+        }
+
+        .action-area {
+          flex-direction: column;
+        }
+
+        .score-circle {
+          width: 125px;
+          height: 125px;
+          font-size: 30px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>Tes untuk sayangku</h1>
+      <p>50 soal pilihan ganda</p>
+    </header>
+
+    <div class="progress-container">
+      <div class="progress-info">
+        <span>Progres pengerjaan</span>
+        <span id="progressText">0 dari 50 dijawab</span>
+      </div>
+
+      <div class="progress-track">
+        <div id="progressBar"></div>
+      </div>
+    </div>
+
+    <main class="container">
+      <form id="quizForm">
+        <div id="questionContainer"></div>
+
+        <div id="warning" class="warning"></div>
+
+        <div class="action-area">
+          <button type="button" id="submitButton">Periksa Jawaban</button>
+
+          <button type="button" id="resetButton">Kerjakan Ulang</button>
+        </div>
+      </form>
+
+      <section id="result">
+        <h2>Hasil Tes Kamu</h2>
+
+        <div class="score-circle">
+          <span id="scoreNumber">0</span>
+        </div>
+
+        <h3 id="scoreMessage"></h3>
+
+        <div class="result-details">
+          <div class="result-box">
+            <strong id="correctCount">0</strong>
+            Jawaban benar
+          </div>
+
+          <div class="result-box">
+            <strong id="wrongCount">0</strong>
+            Jawaban salah
+          </div>
+
+          <div class="result-box">
+            <strong id="unansweredCount">0</strong>
+            Belum dijawab
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>Tes latihan operator produksi</footer>
+
+    <script>
+      const questions = [
+        {
+          number: 1,
+          category: "A. Aritmatika (1–10)",
+          text: "15 × 8 = …",
+          options: [
+            ["A", "110"],
+            ["B", "120"],
+            ["C", "130"],
+            ["D", "140"],
+          ],
+          answer: "B",
+          explanation: "15 × 8 = 120.",
+        },
+        {
+          number: 2,
+          category: "A. Aritmatika (1–10)",
+          text: "360 ÷ 12 = …",
+          options: [
+            ["A", "20"],
+            ["B", "25"],
+            ["C", "30"],
+            ["D", "35"],
+          ],
+          answer: "C",
+          explanation: "360 dibagi 12 adalah 30.",
+        },
+        {
+          number: 3,
+          category: "A. Aritmatika (1–10)",
+          text: "25% dari 200 = …",
+          options: [
+            ["A", "25"],
+            ["B", "40"],
+            ["C", "50"],
+            ["D", "75"],
+          ],
+          answer: "C",
+          explanation: "25% × 200 = 50.",
+        },
+        {
+          number: 4,
+          category: "A. Aritmatika (1–10)",
+          text: "480 + 120 = …",
+          options: [
+            ["A", "500"],
+            ["B", "580"],
+            ["C", "600"],
+            ["D", "620"],
+          ],
+          answer: "C",
+          explanation: "480 + 120 = 600.",
+        },
+        {
+          number: 5,
+          category: "A. Aritmatika (1–10)",
+          text: "¾ × 40 = …",
+          options: [
+            ["A", "25"],
+            ["B", "30"],
+            ["C", "35"],
+            ["D", "40"],
+          ],
+          answer: "B",
+          explanation: "¾ × 40 = 30.",
+        },
+        {
+          number: 6,
+          category: "A. Aritmatika (1–10)",
+          text: "150 − 78 = …",
+          options: [
+            ["A", "62"],
+            ["B", "72"],
+            ["C", "82"],
+            ["D", "92"],
+          ],
+          answer: "B",
+          explanation: "150 − 78 = 72.",
+        },
+        {
+          number: 7,
+          category: "A. Aritmatika (1–10)",
+          text: "18 × 9 = …",
+          options: [
+            ["A", "152"],
+            ["B", "162"],
+            ["C", "172"],
+            ["D", "182"],
+          ],
+          answer: "B",
+          explanation: "18 × 9 = 162.",
+        },
+        {
+          number: 8,
+          category: "A. Aritmatika (1–10)",
+          text: "560 ÷ 8 = …",
+          options: [
+            ["A", "60"],
+            ["B", "70"],
+            ["C", "80"],
+            ["D", "90"],
+          ],
+          answer: "B",
+          explanation: "560 dibagi 8 adalah 70.",
+        },
+        {
+          number: 9,
+          category: "A. Aritmatika (1–10)",
+          text: "45 + 67 = …",
+          options: [
+            ["A", "102"],
+            ["B", "112"],
+            ["C", "122"],
+            ["D", "132"],
+          ],
+          answer: "B",
+          explanation: "45 + 67 = 112.",
+        },
+        {
+          number: 10,
+          category: "A. Aritmatika (1–10)",
+          text: "12² = …",
+          options: [
+            ["A", "124"],
+            ["B", "134"],
+            ["C", "144"],
+            ["D", "154"],
+          ],
+          answer: "C",
+          explanation: "12² berarti 12 × 12, yaitu 144.",
+        },
+
+        {
+          number: 11,
+          category: "B. Deret Angka (11–20)",
+          text: "2, 4, 6, 8, …",
+          options: [
+            ["A", "9"],
+            ["B", "10"],
+            ["C", "12"],
+            ["D", "14"],
+          ],
+          answer: "B",
+          explanation: "Setiap angka bertambah 2, sehingga jawabannya 10.",
+        },
+        {
+          number: 12,
+          category: "B. Deret Angka (11–20)",
+          text: "3, 6, 12, 24, …",
+          options: [
+            ["A", "36"],
+            ["B", "42"],
+            ["C", "48"],
+            ["D", "50"],
+          ],
+          answer: "C",
+          explanation: "Setiap angka dikalikan 2, sehingga 24 × 2 = 48.",
+        },
+        {
+          number: 13,
+          category: "B. Deret Angka (11–20)",
+          text: "5, 10, 15, 20, …",
+          options: [
+            ["A", "22"],
+            ["B", "25"],
+            ["C", "30"],
+            ["D", "35"],
+          ],
+          answer: "B",
+          explanation: "Setiap angka bertambah 5, sehingga jawabannya 25.",
+        },
+        {
+          number: 14,
+          category: "B. Deret Angka (11–20)",
+          text: "1, 4, 9, 16, …",
+          options: [
+            ["A", "20"],
+            ["B", "24"],
+            ["C", "25"],
+            ["D", "36"],
+          ],
+          answer: "C",
+          explanation: "Deret kuadrat: 1², 2², 3², 4², dan berikutnya 5² = 25.",
+        },
+        {
+          number: 15,
+          category: "B. Deret Angka (11–20)",
+          text: "100, 90, 80, 70, …",
+          options: [
+            ["A", "50"],
+            ["B", "55"],
+            ["C", "60"],
+            ["D", "65"],
+          ],
+          answer: "C",
+          explanation: "Setiap angka berkurang 10, sehingga jawabannya 60.",
+        },
+        {
+          number: 16,
+          category: "B. Deret Angka (11–20)",
+          text: "7, 14, 21, 28, …",
+          options: [
+            ["A", "30"],
+            ["B", "35"],
+            ["C", "42"],
+            ["D", "49"],
+          ],
+          answer: "B",
+          explanation: "Setiap angka bertambah 7, sehingga jawabannya 35.",
+        },
+        {
+          number: 17,
+          category: "B. Deret Angka (11–20)",
+          text: "9, 18, 27, …",
+          options: [
+            ["A", "32"],
+            ["B", "36"],
+            ["C", "45"],
+            ["D", "54"],
+          ],
+          answer: "B",
+          explanation: "Setiap angka bertambah 9, sehingga jawabannya 36.",
+        },
+        {
+          number: 18,
+          category: "B. Deret Angka (11–20)",
+          text: "64, 32, 16, …",
+          options: [
+            ["A", "4"],
+            ["B", "6"],
+            ["C", "8"],
+            ["D", "10"],
+          ],
+          answer: "C",
+          explanation: "Setiap angka dibagi 2, sehingga 16 ÷ 2 = 8.",
+        },
+        {
+          number: 19,
+          category: "B. Deret Angka (11–20)",
+          text: "11, 22, 33, …",
+          options: [
+            ["A", "40"],
+            ["B", "42"],
+            ["C", "44"],
+            ["D", "45"],
+          ],
+          answer: "C",
+          explanation: "Setiap angka bertambah 11, sehingga jawabannya 44.",
+        },
+        {
+          number: 20,
+          category: "B. Deret Angka (11–20)",
+          text: "6, 12, 24, 48, …",
+          options: [
+            ["A", "72"],
+            ["B", "84"],
+            ["C", "96"],
+            ["D", "100"],
+          ],
+          answer: "C",
+          explanation: "Setiap angka dikalikan 2, sehingga 48 × 2 = 96.",
+        },
+
+        {
+          number: 21,
+          category: "C. Logika (21–30)",
+          text: "Semua besi adalah logam. Pipa terbuat dari besi.\nKesimpulan?",
+          options: [
+            ["A", "Semua logam adalah pipa."],
+            ["B", "Pipa termasuk logam."],
+            ["C", "Semua pipa berkarat."],
+            ["D", "Tidak dapat disimpulkan."],
+          ],
+          answer: "B",
+          explanation:
+            "Karena pipa terbuat dari besi dan semua besi adalah logam, pipa termasuk logam.",
+        },
+        {
+          number: 22,
+          category: "C. Logika (21–30)",
+          text: "Jika semua A adalah B dan semua B adalah C, maka…",
+          options: [
+            ["A", "Semua A adalah C."],
+            ["B", "Semua C adalah A."],
+            ["C", "Semua B adalah A."],
+            ["D", "Tidak ada."],
+          ],
+          answer: "A",
+          explanation:
+            "Jika A termasuk B dan B termasuk C, maka A juga termasuk C.",
+        },
+        {
+          number: 23,
+          category: "C. Logika (21–30)",
+          text: "Lawan kata “Rajin” adalah…",
+          options: [
+            ["A", "Tekun"],
+            ["B", "Malas"],
+            ["C", "Cepat"],
+            ["D", "Aktif"],
+          ],
+          answer: "B",
+          explanation: "Lawan kata rajin adalah malas.",
+        },
+        {
+          number: 24,
+          category: "C. Logika (21–30)",
+          text: "Air : Minum = Makanan : …",
+          options: [
+            ["A", "Tidur"],
+            ["B", "Makan"],
+            ["C", "Duduk"],
+            ["D", "Jalan"],
+          ],
+          answer: "B",
+          explanation:
+            "Air dikonsumsi dengan diminum, sedangkan makanan dikonsumsi dengan dimakan.",
+        },
+        {
+          number: 25,
+          category: "C. Logika (21–30)",
+          text: "Jika hari ini Senin, tiga hari lagi adalah…",
+          options: [
+            ["A", "Selasa"],
+            ["B", "Rabu"],
+            ["C", "Kamis"],
+            ["D", "Jumat"],
+          ],
+          answer: "C",
+          explanation:
+            "Satu hari lagi Selasa, dua hari Rabu, dan tiga hari Kamis.",
+        },
+        {
+          number: 26,
+          category: "C. Logika (21–30)",
+          text: "Semua operator memakai helm. Andi operator.\nKesimpulan?",
+          options: [
+            ["A", "Andi memakai helm."],
+            ["B", "Andi teknisi."],
+            ["C", "Semua helm operator."],
+            ["D", "Tidak tahu."],
+          ],
+          answer: "A",
+          explanation: "Karena Andi adalah operator, Andi memakai helm.",
+        },
+        {
+          number: 27,
+          category: "C. Logika (21–30)",
+          text: "5 orang bekerja selama 2 hari. Jika jumlah pekerja menjadi 10, waktu yang dibutuhkan untuk pekerjaan yang sama adalah…",
+          options: [
+            ["A", "1 hari"],
+            ["B", "2 hari"],
+            ["C", "3 hari"],
+            ["D", "4 hari"],
+          ],
+          answer: "A",
+          explanation:
+            "Jumlah pekerja menjadi dua kali lipat, sehingga waktu menjadi setengahnya, yaitu 1 hari.",
+        },
+        {
+          number: 28,
+          category: "C. Logika (21–30)",
+          text: "Yang bukan alat ukur adalah…",
+          options: [
+            ["A", "Jangka sorong"],
+            ["B", "Mikrometer"],
+            ["C", "Obeng"],
+            ["D", "Penggaris"],
+          ],
+          answer: "C",
+          explanation:
+            "Obeng merupakan alat untuk memasang atau melepas sekrup, bukan alat ukur.",
+        },
+        {
+          number: 29,
+          category: "C. Logika (21–30)",
+          text: "Api : Panas = Es : …",
+          options: [
+            ["A", "Air"],
+            ["B", "Dingin"],
+            ["C", "Batu"],
+            ["D", "Beku"],
+          ],
+          answer: "B",
+          explanation:
+            "Api berhubungan dengan panas, sedangkan es berhubungan dengan dingin.",
+        },
+        {
+          number: 30,
+          category: "C. Logika (21–30)",
+          text: "Lawan kata “Naik” adalah…",
+          options: [
+            ["A", "Tinggi"],
+            ["B", "Turun"],
+            ["C", "Atas"],
+            ["D", "Jauh"],
+          ],
+          answer: "B",
+          explanation: "Lawan kata naik adalah turun.",
+        },
+
+        {
+          number: 31,
+          category: "D. Ketelitian (31–40)",
+          text: "Pilih huruf yang berbeda:\nA  A  A  A  A  B  A  A",
+          options: [
+            ["A", "A"],
+            ["B", "B"],
+          ],
+          answer: "B",
+          explanation: "Huruf yang berbeda adalah B.",
+        },
+        {
+          number: 32,
+          category: "D. Ketelitian (31–40)",
+          text: "Pilih huruf yang berbeda:\nO  O  O  O  Q  O  O",
+          options: [
+            ["O", "O"],
+            ["Q", "Q"],
+          ],
+          answer: "Q",
+          explanation: "Huruf yang berbeda adalah Q.",
+        },
+        {
+          number: 33,
+          category: "D. Ketelitian (31–40)",
+          text: "Pilih huruf yang berbeda:\nM  M  M  N  M  M",
+          options: [
+            ["M", "M"],
+            ["N", "N"],
+          ],
+          answer: "N",
+          explanation: "Huruf yang berbeda adalah N.",
+        },
+        {
+          number: 34,
+          category: "D. Ketelitian (31–40)",
+          text: "Pilih huruf yang berbeda:\nX  X  X  X  Y  X",
+          options: [
+            ["X", "X"],
+            ["Y", "Y"],
+          ],
+          answer: "Y",
+          explanation: "Huruf yang berbeda adalah Y.",
+        },
+        {
+          number: 35,
+          category: "D. Ketelitian (31–40)",
+          text: "Pilih huruf yang berbeda:\nK  K  L  K  K",
+          options: [
+            ["K", "K"],
+            ["L", "L"],
+          ],
+          answer: "L",
+          explanation: "Huruf yang berbeda adalah L.",
+        },
+        {
+          number: 36,
+          category: "D. Ketelitian (31–40)",
+          text: "Pilih huruf yang berbeda:\nD  D  D  O  D",
+          options: [
+            ["D", "D"],
+            ["O", "O"],
+          ],
+          answer: "O",
+          explanation: "Huruf yang berbeda adalah O.",
+        },
+        {
+          number: 37,
+          category: "D. Ketelitian (31–40)",
+          text: "Pilih huruf yang berbeda:\nP  P  P  R  P",
+          options: [
+            ["P", "P"],
+            ["R", "R"],
+          ],
+          answer: "R",
+          explanation: "Huruf yang berbeda adalah R.",
+        },
+        {
+          number: 38,
+          category: "D. Ketelitian (31–40)",
+          text: "Pilih huruf yang berbeda:\nC  C  G  C",
+          options: [
+            ["C", "C"],
+            ["G", "G"],
+          ],
+          answer: "G",
+          explanation: "Huruf yang berbeda adalah G.",
+        },
+        {
+          number: 39,
+          category: "D. Ketelitian (31–40)",
+          text: "Pilih huruf yang berbeda:\nV  V  W  V",
+          options: [
+            ["V", "V"],
+            ["W", "W"],
+          ],
+          answer: "W",
+          explanation: "Huruf yang berbeda adalah W.",
+        },
+        {
+          number: 40,
+          category: "D. Ketelitian (31–40)",
+          text: "Pilih huruf yang berbeda:\nS  S  Z  S",
+          options: [
+            ["S", "S"],
+            ["Z", "Z"],
+          ],
+          answer: "Z",
+          explanation: "Huruf yang berbeda adalah Z.",
+        },
+
+        {
+          number: 41,
+          category: "E. Pengetahuan Dasar Produksi (41–50)",
+          text: "APD adalah…",
+          options: [
+            ["A", "Alat Pelindung Diri"],
+            ["B", "Alat Produksi Dasar"],
+            ["C", "Alat Perbaikan Dasar"],
+            ["D", "Alat Pengukur Data"],
+          ],
+          answer: "A",
+          explanation: "APD adalah singkatan dari Alat Pelindung Diri.",
+        },
+        {
+          number: 42,
+          category: "E. Pengetahuan Dasar Produksi (41–50)",
+          text: "K3 bertujuan untuk…",
+          options: [
+            ["A", "Mempercepat pulang"],
+            ["B", "Keselamatan kerja"],
+            ["C", "Mengurangi gaji"],
+            ["D", "Menambah jam kerja"],
+          ],
+          answer: "B",
+          explanation:
+            "K3 bertujuan menjaga keselamatan dan kesehatan dalam bekerja.",
+        },
+        {
+          number: 43,
+          category: "E. Pengetahuan Dasar Produksi (41–50)",
+          text: "Sebelum mengoperasikan mesin, yang pertama dilakukan adalah…",
+          options: [
+            ["A", "Langsung menyalakan mesin"],
+            ["B", "Memeriksa kondisi mesin dan APD"],
+            ["C", "Pulang"],
+            ["D", "Mengobrol"],
+          ],
+          answer: "B",
+          explanation:
+            "Kondisi mesin dan kelengkapan APD harus diperiksa sebelum bekerja.",
+        },
+        {
+          number: 44,
+          category: "E. Pengetahuan Dasar Produksi (41–50)",
+          text: "Jika menemukan mesin rusak…",
+          options: [
+            ["A", "Tetap digunakan"],
+            ["B", "Dilaporkan kepada atasan"],
+            ["C", "Didiamkan"],
+            ["D", "Dipukul"],
+          ],
+          answer: "B",
+          explanation:
+            "Kerusakan mesin harus segera dilaporkan kepada atasan atau petugas terkait.",
+        },
+        {
+          number: 45,
+          category: "E. Pengetahuan Dasar Produksi (41–50)",
+          text: "Fungsi helm safety adalah…",
+          options: [
+            ["A", "Hiasan"],
+            ["B", "Melindungi kepala"],
+            ["C", "Gaya"],
+            ["D", "Pelengkap"],
+          ],
+          answer: "B",
+          explanation:
+            "Helm safety digunakan untuk melindungi kepala dari benturan dan benda jatuh.",
+        },
+        {
+          number: 46,
+          category: "E. Pengetahuan Dasar Produksi (41–50)",
+          text: "Sikap saat bekerja dalam tim adalah…",
+          options: [
+            ["A", "Egois"],
+            ["B", "Saling membantu"],
+            ["C", "Bertengkar"],
+            ["D", "Menyalahkan orang lain"],
+          ],
+          answer: "B",
+          explanation:
+            "Kerja tim membutuhkan kerja sama dan sikap saling membantu.",
+        },
+        {
+          number: 47,
+          category: "E. Pengetahuan Dasar Produksi (41–50)",
+          text: "Datang tepat waktu menunjukkan…",
+          options: [
+            ["A", "Disiplin"],
+            ["B", "Malas"],
+            ["C", "Takut"],
+            ["D", "Ceroboh"],
+          ],
+          answer: "A",
+          explanation: "Datang tepat waktu merupakan bentuk kedisiplinan.",
+        },
+        {
+          number: 48,
+          category: "E. Pengetahuan Dasar Produksi (41–50)",
+          text: "Jika target belum tercapai…",
+          options: [
+            ["A", "Menyerah"],
+            ["B", "Tetap bekerja sesuai prosedur"],
+            ["C", "Pulang"],
+            ["D", "Mengabaikan pekerjaan"],
+          ],
+          answer: "B",
+          explanation:
+            "Pekerjaan tetap harus dilakukan dengan benar dan sesuai prosedur.",
+        },
+        {
+          number: 49,
+          category: "E. Pengetahuan Dasar Produksi (41–50)",
+          text: "Lingkungan kerja yang bersih akan…",
+          options: [
+            ["A", "Mengurangi keselamatan"],
+            ["B", "Meningkatkan keamanan dan kenyamanan"],
+            ["C", "Memperlambat kerja"],
+            ["D", "Tidak berpengaruh"],
+          ],
+          answer: "B",
+          explanation:
+            "Lingkungan yang bersih membantu meningkatkan keamanan dan kenyamanan kerja.",
+        },
+        {
+          number: 50,
+          category: "E. Pengetahuan Dasar Produksi (41–50)",
+          text: "Operator produksi harus…",
+          options: [
+            ["A", "Ceroboh"],
+            ["B", "Teliti"],
+            ["C", "Sering terlambat"],
+            ["D", "Bekerja sesuka hati"],
+          ],
+          answer: "B",
+          explanation:
+            "Operator produksi harus teliti agar proses dan hasil produksi tetap baik.",
+        },
+      ];
+
+      const questionContainer = document.getElementById("questionContainer");
+
+      const submitButton = document.getElementById("submitButton");
+
+      const resetButton = document.getElementById("resetButton");
+
+      const result = document.getElementById("result");
+
+      const warning = document.getElementById("warning");
+
+      let currentCategory = "";
+
+      function renderQuestions() {
+        questionContainer.innerHTML = "";
+        currentCategory = "";
+
+        questions.forEach((question) => {
+          if (question.category !== currentCategory) {
+            currentCategory = question.category;
+
+            const categoryTitle = document.createElement("h2");
+            categoryTitle.className = "category-title";
+            categoryTitle.textContent = currentCategory;
+
+            questionContainer.appendChild(categoryTitle);
+          }
+
+          const card = document.createElement("section");
+          card.className = "question-card";
+          card.id = `question-${question.number}`;
+
+          let optionsHTML = "";
+
+          question.options.forEach(([value, label]) => {
+            optionsHTML += `
+            <label class="option">
+              <input
+                type="radio"
+                name="question${question.number}"
+                value="${value}"
+              >
+              <span>
+                <strong>${value}.</strong> ${label}
+              </span>
+            </label>
+          `;
+          });
+
+          card.innerHTML = `
+          <h3 class="question-text">
+            ${question.number}. ${question.text}
+          </h3>
+
+          <div class="options-container">
+            ${optionsHTML}
+          </div>
+
+          <div
+            class="feedback"
+            id="feedback-${question.number}">
+          </div>
+        `;
+
+          questionContainer.appendChild(card);
+        });
+
+        addOptionListeners();
+      }
+
+      function addOptionListeners() {
+        const radioButtons = document.querySelectorAll('input[type="radio"]');
+
+        radioButtons.forEach((radio) => {
+          radio.addEventListener("change", function () {
+            const questionName = this.name;
+
+            document
+              .querySelectorAll(`input[name="${questionName}"]`)
+              .forEach((input) => {
+                input.closest(".option").classList.remove("selected");
+              });
+
+            this.closest(".option").classList.add("selected");
+
+            updateProgress();
+          });
+        });
+      }
+
+      function updateProgress() {
+        let answered = 0;
+
+        questions.forEach((question) => {
+          const selected = document.querySelector(
+            `input[name="question${question.number}"]:checked`
+          );
+
+          if (selected) {
+            answered++;
+          }
+        });
+
+        const percentage = (answered / questions.length) * 100;
+
+        document.getElementById(
+          "progressText"
+        ).textContent = `${answered} dari ${questions.length} dijawab`;
+
+        document.getElementById("progressBar").style.width = `${percentage}%`;
+      }
+
+      function checkAnswers() {
+        let correct = 0;
+        let wrong = 0;
+        let unanswered = 0;
+
+        questions.forEach((question) => {
+          const card = document.getElementById(`question-${question.number}`);
+
+          const feedback = document.getElementById(
+            `feedback-${question.number}`
+          );
+
+          const selected = document.querySelector(
+            `input[name="question${question.number}"]:checked`
+          );
+
+          const options = card.querySelectorAll(".option");
+
+          card.classList.remove(
+            "correct-card",
+            "wrong-card",
+            "unanswered-card"
+          );
+
+          options.forEach((option) => {
+            option.classList.remove("correct-option", "wrong-option");
+
+            const input = option.querySelector("input");
+            input.disabled = true;
+
+            if (input.value === question.answer) {
+              option.classList.add("correct-option");
+            }
+          });
+
+          if (!selected) {
+            unanswered++;
+
+            card.classList.add("unanswered-card");
+            feedback.className = "feedback unanswered";
+            feedback.innerHTML = `
+            <strong>Belum dijawab.</strong><br>
+            Jawaban yang benar adalah
+            <strong>${question.answer}</strong>.
+            ${question.explanation}
+          `;
+
+            return;
+          }
+
+          if (selected.value === question.answer) {
+            correct++;
+
+            card.classList.add("correct-card");
+            feedback.className = "feedback correct";
+            feedback.innerHTML = `
+            <strong>Benar!</strong><br>
+            ${question.explanation}
+          `;
+          } else {
+            wrong++;
+
+            card.classList.add("wrong-card");
+            selected.closest(".option").classList.add("wrong-option");
+
+            feedback.className = "feedback wrong";
+            feedback.innerHTML = `
+            <strong>Jawaban kamu salah.</strong><br>
+            Jawaban yang benar adalah
+            <strong>${question.answer}</strong>.
+            ${question.explanation}
+          `;
+          }
+        });
+
+        const score = Math.round((correct / questions.length) * 100);
+
+        showResult(correct, wrong, unanswered, score);
+
+        if (unanswered > 0) {
+          warning.style.display = "block";
+          warning.textContent =
+            `Ada ${unanswered} soal yang belum dijawab. ` +
+            `Soal tersebut dihitung sebagai jawaban salah.`;
+        } else {
+          warning.style.display = "none";
+        }
+
+        submitButton.style.display = "none";
+        resetButton.style.display = "block";
+
+        result.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+      }
+
+      function showResult(correct, wrong, unanswered, score) {
+        result.style.display = "block";
+
+        document.getElementById("scoreNumber").textContent = score;
+
+        document.getElementById("correctCount").textContent = correct;
+
+        document.getElementById("wrongCount").textContent = wrong;
+
+        document.getElementById("unansweredCount").textContent = unanswered;
+
+        let message = "";
+
+        if (score >= 90) {
+          message = "bagus banget sayang! Hasil kamu sangat bagus.";
+        } else if (score >= 75) {
+          message = "Bagus! Kamu uda mulai paham sebagian besar soal sayangku.";
+        } else if (score >= 60) {
+          message = "Cukup baik,  masih perlu latihan sayang.";
+        } else {
+          message =
+            "Tetap semangat sayang dan coba pelajari kembali jawabannya ya cinta.";
+        }
+
+        document.getElementById("scoreMessage").textContent = message;
+      }
+
+      function resetQuiz() {
+        document.getElementById("quizForm").reset();
+
+        document.querySelectorAll(".question-card").forEach((card) => {
+          card.classList.remove(
+            "correct-card",
+            "wrong-card",
+            "unanswered-card"
+          );
+        });
+
+        document.querySelectorAll(".option").forEach((option) => {
+          option.classList.remove("selected", "correct-option", "wrong-option");
+
+          option.querySelector("input").disabled = false;
+        });
+
+        document.querySelectorAll(".feedback").forEach((feedback) => {
+          feedback.className = "feedback";
+          feedback.innerHTML = "";
+        });
+
+        result.style.display = "none";
+        warning.style.display = "none";
+        submitButton.style.display = "block";
+        resetButton.style.display = "none";
+
+        updateProgress();
+
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+      }
+
+      submitButton.addEventListener("click", checkAnswers);
+      resetButton.addEventListener("click", resetQuiz);
+
+      renderQuestions();
+      updateProgress();
+    </script>
+  </body>
+</html>
